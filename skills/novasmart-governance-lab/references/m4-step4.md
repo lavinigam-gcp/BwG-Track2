@@ -46,10 +46,10 @@ sha256sum -c "$L/cases.sha256"; echo "replay-start $(date -u +%Y-%m-%dT%H:%M:%SZ
 its later turns depend on the agent's replies, and it may not be compared case by case.
 
 The procedure is **exactly Step 2's** (`m4-step2.md` §5) — the same script, the same frozen file, the same
-judge model (`gemini-3.8-flash`) and policy metric — run on the edited copy:
+judge model (`__GEMINI_JUDGE_MODEL__`) and policy metric — run on the edited copy:
 
 ```
-JUDGE="projects/${PROJECT}/locations/global/publishers/google/models/gemini-3.8-flash"
+JUDGE="projects/${PROJECT}/locations/global/publishers/google/models/__GEMINI_JUDGE_MODEL__"
 python3 "$W/m4_eval.py" "$L/cases.json" "$L/results_step4.jsonl" --project "$PROJECT" --region "$REGION" \
   --agent "local:$L/m4-local/app/agent.py" --judge-model "$JUDGE" > "$L/step4_eval.log" 2>&1; echo "eval-exit $? $(date -u +%Y-%m-%dT%H:%M:%SZ)" | tee -a "$L/step4_ids.txt"
 grep '^M4EVAL' "$L/step4_eval.log" | tee -a "$L/step4_ids.txt"

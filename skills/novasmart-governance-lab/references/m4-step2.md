@@ -113,15 +113,15 @@ thin or missing. **From here the case file never changes** — not at Step 3, no
 ## 5. Run the frozen file on the local copy
 
 The same script and judge as Step 1 (`m4-step1.md` §2: the Gen AI evaluation service, judge model
-`gemini-3.8-flash`, the same policy metric), pointed at the **local copy**: `run_inference` loads the copy's
+`__GEMINI_JUDGE_MODEL__`, the same policy metric), pointed at the **local copy**: `run_inference` loads the copy's
 agent from `$L/m4-local/app/agent.py` into this process and runs each case once; the script reads the
-copy's model (`gemini-3.6-flash`) from that file. No case carries a `reference`, so the judge takes the
+copy's model (`__GEMINI_AGENT_MODEL__`) from that file. No case carries a `reference`, so the judge takes the
 expected outcome from the written policy and writes it into `expected`. If `$W/m4_eval.py` is missing (Step
 1 not run in this lab), write it first with `m4-step1.md` §2a, appending to `$L/step2_ids.txt` instead.
 
 ```
-JUDGE="projects/${PROJECT}/locations/global/publishers/google/models/gemini-3.8-flash"
-sha256sum -c "$L/cases.sha256" && echo "run-start $(date -u +%Y-%m-%dT%H:%M:%SZ) judge=gemini-3.8-flash" | tee -a "$L/step2_ids.txt"
+JUDGE="projects/${PROJECT}/locations/global/publishers/google/models/__GEMINI_JUDGE_MODEL__"
+sha256sum -c "$L/cases.sha256" && echo "run-start $(date -u +%Y-%m-%dT%H:%M:%SZ) judge=__GEMINI_JUDGE_MODEL__" | tee -a "$L/step2_ids.txt"
 python3 "$W/m4_eval.py" "$L/cases.json" "$L/results_step2.jsonl" --project "$PROJECT" --region "$REGION" \
   --agent "local:$L/m4-local/app/agent.py" --judge-model "$JUDGE" > "$L/step2_eval.log" 2>&1; echo "eval-exit $? $(date -u +%Y-%m-%dT%H:%M:%SZ)" | tee -a "$L/step2_ids.txt"
 grep '^M4EVAL' "$L/step2_eval.log" | tee -a "$L/step2_ids.txt"

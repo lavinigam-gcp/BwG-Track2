@@ -40,8 +40,8 @@ name stays in commands: to the leader it is *the Gen AI evaluation service*, nev
 SDK reaches through the same `:streamQuery` endpoint the screen sits on — and `client.evals.evaluate`, with
 one policy metric (an `LLMMetric`), has the service's judge mark each reply.
 
-**The judge model: `gemini-3.8-flash`**, named in full in the metric (`judge_model`, location `global`),
-one sample per case. The agent runs `gemini-3.6-flash` (its record, §1): different models, both written on
+**The judge model: `__GEMINI_JUDGE_MODEL__`**, named in full in the metric (`judge_model`, location `global`),
+one sample per case. The agent runs `__GEMINI_AGENT_MODEL__` (its record, §1): different models, both written on
 every results line. The script stops before any call if the two are the same.
 
 **The contract — Steps 1, 2 and 4 alike:**
@@ -223,8 +223,8 @@ The agent's ID and model come from this turn's agents list (§1); the judge is f
 
 ```
 read -r PMA AM < <(awk -F' [|] ' 'tolower($2) ~ /price.?match/ {id=$1; getline; sub(/^ *model: /, ""); split($0, m, " "); print id, m[1]; exit}' "$W/agents_step1.txt")
-JUDGE="projects/${PROJECT}/locations/global/publishers/google/models/gemini-3.8-flash"
-echo "eval-start $(date -u +%Y-%m-%dT%H:%M:%SZ) agent=${PMA:-NOT-FOUND} agent_model=${AM:-NOT-FOUND} judge=gemini-3.8-flash" | tee -a "$W/step1_ids.txt"
+JUDGE="projects/${PROJECT}/locations/global/publishers/google/models/__GEMINI_JUDGE_MODEL__"
+echo "eval-start $(date -u +%Y-%m-%dT%H:%M:%SZ) agent=${PMA:-NOT-FOUND} agent_model=${AM:-NOT-FOUND} judge=__GEMINI_JUDGE_MODEL__" | tee -a "$W/step1_ids.txt"
 python3 "$W/m4_eval.py" "$W/step1_cases.csv" "$W/step1_results.jsonl" --project "$PROJECT" --region "$REGION" \
   --agent "deployed:projects/${PROJECT}/locations/${REGION}/reasoningEngines/${PMA}" --agent-model "$AM" \
   --judge-model "$JUDGE" > "$W/step1_eval.log" 2>&1; echo "eval-exit $? $(date -u +%Y-%m-%dT%H:%M:%SZ)" | tee -a "$W/step1_ids.txt"
